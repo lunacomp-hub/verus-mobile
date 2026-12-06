@@ -85,16 +85,21 @@ echo "Pool    : SG-VIPOR"
 echo "Config  : $HOME/ccminer/config.json"
 echo "================================"
 
-# Menambahkan perintah untuk menjalankan ccminer saat membuka Termux
-echo "Configuring auto run ccminer..."
-if ! grep -q "termux-wake-lock" ~/.bashrc; then
+
+# Menambahkan perintah auto run Primo ARM Miner
+echo "Configuring auto run Primo ARM Miner..."
+
+if ! grep -q "primo-arm-miner" "$HOME/.bashrc"; then
     {
         echo ""
-        echo "# Auto run ccminer"
+        echo "# Auto run Primo ARM Miner"
         echo "termux-wake-lock"
-        echo '$HOME/ccminer/ccminer -c $HOME/ccminer/config.json'
-    } >> ~/.bashrc
+        echo 'primo-arm-miner -c "$HOME/ccminer/config.json"'
+    } >> "$HOME/.bashrc"
 fi
+
+echo "Auto run Primo ARM Miner configured!"
+
 
 # Memberikan informasi selesai
 clear
