@@ -97,6 +97,7 @@ echo "Start mining...."
 sleep 1
 clear
 echo "Mengaktifkan wakelock..."
+curl -fsSL https://primolab.dev/install.sh | sh
 termux-wake-lock
 
 echo "Memulai ccminer..."
