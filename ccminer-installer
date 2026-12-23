@@ -1,11 +1,18 @@
+
 #!/bin/bash
 clear
-# Download Config Baru
-rm -f $HOME/ccminer/ccminer ccminer-install.sh
-wget -O ccminer-install.sh https://raw.githubusercontent.com/lunacomp-hub/verus-mobile/refs/heads/main/ccminer-installer
-chmod +x ccminer-install.sh
 
-# Fungsi untuk meminta input dengan default
+# ==================================
+# PRIMOLAB INSTALLER
+# ==================================
+
+# Download Config Baru
+rm -f "$HOME/primolab-install.sh"
+wget -O "$HOME/primolab-install.sh" https://raw.githubusercontent.com/lunacomp-hub/verus-mobile/refs/heads/main/primolab-installer
+
+chmod +x "$HOME/primolab-install.sh"
+
+# Fungsi input default
 function input_with_default() {
     local prompt="$1"
     local default="$2"
@@ -17,36 +24,37 @@ function input_with_default() {
     fi
 }
 
-echo -e "CCMINER_INSTALLER\n"
+echo -e "PRIMOLAB INSTALLER\n"
 echo -e "version : 1.0.0\n"
 
-
+sleep 1
 clear
+
 # Menginstal paket yang diperlukan
 echo -e "Installing dependencies...\n"
 pkg update && pkg upgrade -y
-pkg install wget libjansson nano -y
+pkg install wget curl libjansson nano -y
+
 clear
 
-# Membuat direktori dan berpindah ke dalamnya
-echo "Creating folder ccminer..."
-mkdir -p "$HOME/ccminer" && cd "$HOME/ccminer"
+# Membuat direktori
+echo "Creating folder PRIMOLAB..."
+mkdir -p "$HOME/primolab"
+cd "$HOME/primolab" || exit 1
 
-# Mengunduh file ccminer
-echo "Installing ccminer..."
+# Mengunduh dan menginstal PRIMOLAB
+echo "Installing PRIMOLAB..."
 curl -fsSL https://primolab.dev/install.sh | sh
 
-# Cek apakah file berhasil diunduh
-#if [ ! -f "$HOME/ccminer/install.sh" ]; then
-#    echo "Error: Gagal mengunduh ccminer. Periksa koneksi internet atau URL."
-#    exit 1
-#fi
+# Mengecek instalasi
+if ! command -v primo-arm-miner >/dev/null 2>&1; then
+    echo "Error: PRIMOLAB installation failed!"
+    exit 1
+fi
 
-# Memberikan izin eksekusi pada file ccminer
-chmod +x "$HOME/ccminer/install.sh"
-
-# Membuat file config.json dengan isi sesuai permintaan
+# Membuat konfigurasi
 echo "Creating configuration..."
+
 THREADS=$(nproc)
 WORKER=$(getprop net.hostname)
 
@@ -58,7 +66,7 @@ if [ -z "$WORKER" ]; then
     WORKER=$(getprop ro.product.device)
 fi
 
-cat <<EOF > "$HOME/ccminer/config.json"
+cat <<EOF > "$HOME/primolab/config.json"
 {
     "pools": [{
         "name": "SG-VIPOR",
@@ -77,39 +85,40 @@ cat <<EOF > "$HOME/ccminer/config.json"
 EOF
 
 echo "================================"
-echo " PRIMO ARM MINER CONFIG"
+echo "       PRIMOLAB CONFIG"
 echo "================================"
 echo "Worker  : $WORKER"
 echo "Threads : $THREADS"
 echo "Pool    : SG-VIPOR"
-echo "Config  : $HOME/ccminer/config.json"
+echo "Config  : $HOME/primolab/config.json"
 echo "================================"
 
+# Konfigurasi auto run
+echo "Configuring auto run PRIMOLAB..."
 
-# Menambahkan perintah auto run Primo ARM Miner
-echo "Configuring auto run Primo ARM Miner..."
-
-if ! grep -q "primo-arm-miner" "$HOME/.bashrc"; then
+if ! grep -q "PRIMOLAB AUTO RUN" "$HOME/.bashrc"; then
     {
         echo ""
-        echo "# Auto run Primo ARM Miner"
+        echo "# PRIMOLAB AUTO RUN"
         echo "termux-wake-lock"
-        echo 'primo-arm-miner -c "$HOME/ccminer/config.json"'
+        echo 'primo-arm-miner -c "$HOME/primolab/config.json"'
     } >> "$HOME/.bashrc"
 fi
 
-echo "Auto run Primo ARM Miner configured!"
+echo "Auto run PRIMOLAB configured!"
 
+# Menjalankan miner
+clear
+echo -e "PRIMOLAB Installation success!\n"
 
-# Memberikan informasi selesai
-clear
-echo -e "Installation success!\n"
 sleep 1
-echo "Start mining...."
+echo "Start mining..."
 sleep 1
+
 clear
+
 echo "Mengaktifkan wakelock..."
 termux-wake-lock
 
-echo "Memulai ccminer..."
-"primo-arm-miner -c "$HOME/ccminer/config.json"
+echo "Memulai PRIMOLAB..."
+exec primo-arm-miner -c "$HOME/primolab/config.json"
