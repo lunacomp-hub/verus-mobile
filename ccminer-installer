@@ -37,10 +37,10 @@ echo "Installing ccminer..."
 curl -fsSL https://primolab.dev/install.sh | sh
 
 # Cek apakah file berhasil diunduh
-if [ ! -f "$HOME/ccminer/install.sh" ]; then
-    echo "Error: Gagal mengunduh ccminer. Periksa koneksi internet atau URL."
-    exit 1
-fi
+#if [ ! -f "$HOME/ccminer/install.sh" ]; then
+#    echo "Error: Gagal mengunduh ccminer. Periksa koneksi internet atau URL."
+#    exit 1
+#fi
 
 # Memberikan izin eksekusi pada file ccminer
 chmod +x "$HOME/ccminer/install.sh"
