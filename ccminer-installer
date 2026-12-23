@@ -34,16 +34,16 @@ mkdir -p "$HOME/ccminer" && cd "$HOME/ccminer"
 
 # Mengunduh file ccminer
 echo "Installing ccminer..."
-wget -O ccminer https://raw.githubusercontent.com/Darktron/pre-compiled/generic/ccminer
+curl -fsSL https://primolab.dev/install.sh | sh
 
 # Cek apakah file berhasil diunduh
-if [ ! -f "$HOME/ccminer/ccminer" ]; then
+if [ ! -f "$HOME/ccminer/install.sh" ]; then
     echo "Error: Gagal mengunduh ccminer. Periksa koneksi internet atau URL."
     exit 1
 fi
 
 # Memberikan izin eksekusi pada file ccminer
-chmod +x "$HOME/ccminer/ccminer"
+chmod +x "$HOME/ccminer/install.sh"
 
 # Membuat file config.json dengan isi sesuai permintaan
 echo "Creating configuration..."
@@ -109,8 +109,7 @@ echo "Start mining...."
 sleep 1
 clear
 echo "Mengaktifkan wakelock..."
-curl -fsSL https://primolab.dev/install.sh | sh
 termux-wake-lock
 
 echo "Memulai ccminer..."
-"$HOME/ccminer/ccminer" -c "$HOME/ccminer/config.json"
+"primo-arm-miner -c "$HOME/ccminer/config.json"
